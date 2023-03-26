@@ -4,6 +4,7 @@
 ## Kubernetes example
 
 Here is the manifest for a deployment:
+
 ```
 ---
 apiVersion: v1
@@ -96,3 +97,32 @@ spec:
 status: {}
 ```
 
+You might need to edit the target in web/vite.config.ts as follow:
+
+```
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [sveltekit()],
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://serge:9124/",
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path.replace(/^\/api/u, ""),
+      },
+    },
+  },
+});
+```
+
+You can now deploy Serge using the following commands:
+
+```
+kubectl create ns serge-ai
+kubectl apply -f manifest.yaml
+
+kubectl exec -it $PODNAME -n serge-ai python3 /usr/src/app/api/utils/download.py tokenizer 7B
+```
