@@ -65,7 +65,7 @@ Following examples will configure CHAT.DOMAIN.COM to server serge traffic.
 
 Here is the manifest for a deployment:
 
-```
+```yml
 ---
 apiVersion: v1
 kind: Service
@@ -105,7 +105,7 @@ spec:
         app: serge
     spec:
       containers:
-        - image: $(DOCKER_IMAGE)
+        - image: ghcr.io/nsarrazin/serge:main
           name: serge
           ports:
             - containerPort: 8008
@@ -156,33 +156,16 @@ spec:
       storage: 16Gi
 status: {}
 ```
-
-You might need to edit the target in web/vite.config.ts as follow:
-
-```
-import { sveltekit } from "@sveltejs/kit/vite";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [sveltekit()],
-  server: {
-    proxy: {
-      "/api": {
-        target: "http://serge:9124/",
-        changeOrigin: true,
-        secure: false,
-        rewrite: (path) => path.replace(/^\/api/u, ""),
-      },
-    },
-  },
-});
-```
-
-You can now deploy Serge using the following commands:
+You can now deploy Serge with the following commands:
 
 ```
-kubectl create ns serge-ai
-kubectl apply -f manifest.yaml
+$ kubectl create ns serge-ai
+$ kubectl apply -f manifest.yaml
 
-kubectl exec -it $PODNAME -n serge-ai python3 /usr/src/app/api/utils/download.py tokenizer 7B
+$ kubectl get pod -n serge-ai
+NAME                     READY   STATUS    RESTARTS   AGE
+serge-58959fb6b7-px76v   1/1     Running   0          8m42s
+
+
+$ kubectl exec -it serge-58959fb6b7-px76v -n serge-ai python3 /usr/src/app/api/utils/download.py tokenizer 7B
 ```
