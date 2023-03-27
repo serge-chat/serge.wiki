@@ -63,7 +63,9 @@ Following examples will configure CHAT.DOMAIN.COM to server serge traffic.
 
 ## Kubernetes example
 
-Here is the manifest for a deployment:
+You can deploy Serge using the manifests below, it contains the required ```kind``` to make it run on a Kubernetes cluster.
+
+1. Use this deployment manifest for your setup:
 
 ```yml
 ---
@@ -155,17 +157,80 @@ spec:
     requests:
       storage: 16Gi
 status: {}
+---
 ```
 You can now deploy Serge with the following commands:
 
 ```
 $ kubectl create ns serge-ai
 $ kubectl apply -f manifest.yaml
+```
 
+2. You can add the supported Alpaca models using the following commands after gather the Pod ID:
+
+```
 $ kubectl get pod -n serge-ai
 NAME                     READY   STATUS    RESTARTS   AGE
 serge-58959fb6b7-px76v   1/1     Running   0          8m42s
 
-
 $ kubectl exec -it serge-58959fb6b7-px76v -n serge-ai python3 /usr/src/app/api/utils/download.py tokenizer 7B
+```
+
+3. If you have an IngressClass on your cluster, it is possible use Serge behind an ingress. Below is an example with an Nginx IngressClass:
+
+```yml
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: serge-ingress
+  namespace: serge-ai
+  annotations:
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection upgrade;
+      proxy_set_header Accept-Encoding gzip;
+    nginx.org/websocket-services: serge
+    nginx.ingress.kubernetes.io/cors-allow-methods: "PUT, GET, POST, OPTIONS, DELETE"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - MY-DOMAIN.COM >>> **EDIT HERE**
+      secretName: serge-tls
+  rules:
+    - host: MY-DOMAIN.COM >>> **EDIT HERE**
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: serge
+                port:
+                  number: 8008
+---
+```
+
+4. If you have Cert-Manager installed, you can make a TLS certificate with the following YAML file:
+
+```yml
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: serge-tls
+  namespace: serge-ai
+spec:
+  secretName: serge-tls
+  issuerRef:
+    name: acme-issuer
+    kind: ClusterIssuer
+  dnsNames:
+  - 'MY-DOMAIN.COM' >>> **EDIT HERE**
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS1
+    size: 4096
+---
 ```
