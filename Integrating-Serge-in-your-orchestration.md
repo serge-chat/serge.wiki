@@ -166,7 +166,7 @@ $ kubectl create ns serge-ai
 $ kubectl apply -f manifest.yaml
 ```
 
-2. You can add the supported Alpaca models using the following commands after gather the Pod ID:
+2. You can add the supported Alpaca models using the following commands after gathering the Pod ID:
 
 ```
 $ kubectl get pod -n serge-ai
@@ -176,7 +176,7 @@ serge-58959fb6b7-px76v   1/1     Running   0          8m42s
 $ kubectl exec -it serge-58959fb6b7-px76v -n serge-ai python3 /usr/src/app/api/utils/download.py tokenizer 7B
 ```
 
-3. If you have an IngressClass on your cluster, it is possible use Serge behind an ingress. Below is an example with an Nginx IngressClass:
+3. If you have an IngressClass on your cluster, it is possible to use Serge behind an ingress. Below is an example with an Nginx IngressClass:
 
 ```yml
 ---
