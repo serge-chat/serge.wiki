@@ -107,7 +107,7 @@ spec:
         app: serge
     spec:
       containers:
-        - image: ghcr.io/nsarrazin/serge:main
+        - image: ghcr.io/serge-chat/serge:latest
           name: serge
           ports:
             - containerPort: 8008
